@@ -177,6 +177,8 @@ Verify return code: 18   → ❌ certificate expired
 ### nmap — Network Scanner
 Nmap is a network reconnaissance tool — it maps what's alive, what ports are open, and what services are running.
 Basic Syntax: nmap [flags] [target]
+docker run -it --rm --network host networkstatic/nmap localhost
+# lets you run a network scanning tool from a container without installing Nmap directly on your machine.
 Common Flags:
 Flag                    Meaning
 -sV           detect service versions
