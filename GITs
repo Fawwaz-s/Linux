@@ -1,4 +1,14 @@
 sudo apt install git #No need to download the app Git, it can be installed to terminal.
+---git actions
+GitHub Actions is an automation system built into GitHub. It allows you to tell GitHub: "When something happens to my repository, automatically perform these tasks."
+For example:
+- When I push code, run my tests.
+- When I open a pull request, check whether my code works.
+- When I merge code into main, build a Docker image.
+- When I publish a release, deploy my application. etc You don't have to manually run these commands every time.
+GitHub Actions uses YAML files to define its workflows. In general, a workflow(opens in a new tab) consists of a number of jobs(opens in a new tab)
+A job consists of a series of steps(opens in a new tab). Each step is a small operation or action that does its part of the whole.
+--There are official actions offered by Docker. Go to :https://github.com/marketplace/actions/build-and-push-docker-images for more info.
 git is a distributed version control system. git is almost always used as : git <subcommand> [flags] [arguments]
  #git — the binary #<subcommand> — what you want to do (commit, push, log, …) #[options] — flags that modify the subcommand (-m, --amend, -v, …)
  #[arguments] — targets (filename, branch, remote, …)
