@@ -3,6 +3,94 @@ sudo apt install git #No need to download the app Git, it can be installed to te
 GitHub Actions is an automation system built into GitHub. It allows you to tell GitHub: "When something happens to my repository, automatically perform these tasks."
 Go to Docker repository for more. 
 
+Common "instances" (real-world one-liners)
+# Using someones repo after you have cloned it, fixing permission issues
+- clone the repo, create a new repo and clone also
+- copy the content into the new repo on the CLI
+- git remote -v #changes current remote -if still under original host name
+- git remote rename origin upstream # First, rename the original remote to upstream
+- git remote add origin git@github.com:Fawwaz-s/github-actions-practice.git  #add your own repository as origin
+- git push -u origin main # run If your branch is called main
+- git push -u origin master # run If it's called master
+if after - git remote -v repo is under your name
+- git remote set-url origin https://github.com/Fawwaz-s/<your-repo>.git
+- git push origin main
+
+# First-time setup
+git config --global user.name "Alice"
+git config --global user.email "alice@example.com"
+git config --global init.defaultBranch main
+
+# Start a project
+git init -b main
+git add .
+git commit -m "Initial commit"
+git remote add origin git@github.com:alice/app.git
+git push -u origin main
+
+# Typical daily flow
+git switch -c feature/login
+git add -p
+git commit -m "Add login form"
+git push -u origin feature/login
+# …open PR…
+
+# Sync with main
+git switch main
+git pull --rebase
+git switch feature/login
+git rebase main
+
+# Fix the last commit
+git add forgotten.txt
+git commit --amend --no-edit
+
+# Recover after a bad reset
+git reflog                      # find the lost commit hash
+git reset --hard abc1234        # go back to it. 
+
+TL;DR cheat sheet
+Task                    	Command
+New repo	              git init
+Clone	git               clone <url>
+Status	                git status -sb
+Stage all         	    git add -A
+Stage interactively	    git add -p
+Commit	                git commit -m "msg"
+Amend last commit	      git commit --amend
+History	                git log --oneline --graph --all
+Diff	                  git diff / git diff --staged
+New branch	            git switch -c name
+Switch branch         	git switch name
+Merge                 	git merge branch
+Rebase	                git rebase main
+Fetch	                  git fetch --all --prune
+Pull	                  git pull --rebase
+Push	                  git push -u origin branch
+Safe force push	        git push --force-with-lease
+Undo commit (public)	  git revert HEAD
+Undo commit (local)   	git reset --soft HEAD~1
+Discard file changes	  git restore file
+Unstage	                git restore --staged file
+Stash	                  git stash / git stash pop
+Save my life	          git reflog
+
+
+Key mental model
+Git has three areas:
+
+text
+working tree   →   staging area (index)   →   repository (.git)
+        git add                    git commit
+
+
+And four kinds of "undo" you must not confuse:
+restore — discard changes
+reset — move HEAD / unstage
+revert — make an inverse commit
+reflog — the time machine when all else fails
+Memorize git status, git log --oneline, git add -p, git commit --amend, git reflog and you'll be dangerous in a good way.
+-----------------------------
 git is a distributed version control system. git is almost always used as : git <subcommand> [flags] [arguments]
  #git — the binary #<subcommand> — what you want to do (commit, push, log, …) #[options] — flags that modify the subcommand (-m, --amend, -v, …)
  #[arguments] — targets (filename, branch, remote, …)
@@ -204,81 +292,6 @@ git archive --format=zip HEAD > src.zip
 ~/.gitconfig — global config
 .git/HEAD — points to current branch
 
-5. Common "instances" (real-world one-liners)
-# First-time setup
-git config --global user.name "Alice"
-git config --global user.email "alice@example.com"
-git config --global init.defaultBranch main
-
-# Start a project
-git init -b main
-git add .
-git commit -m "Initial commit"
-git remote add origin git@github.com:alice/app.git
-git push -u origin main
-
-# Typical daily flow
-git switch -c feature/login
-git add -p
-git commit -m "Add login form"
-git push -u origin feature/login
-# …open PR…
-
-# Sync with main
-git switch main
-git pull --rebase
-git switch feature/login
-git rebase main
-
-# Fix the last commit
-git add forgotten.txt
-git commit --amend --no-edit
-
-# Recover after a bad reset
-git reflog                      # find the lost commit hash
-git reset --hard abc1234        # go back to it. 
-
-TL;DR cheat sheet
-Task                    	Command
-New repo	              git init
-Clone	git               clone <url>
-Status	                git status -sb
-Stage all         	    git add -A
-Stage interactively	    git add -p
-Commit	                git commit -m "msg"
-Amend last commit	      git commit --amend
-History	                git log --oneline --graph --all
-Diff	                  git diff / git diff --staged
-New branch	            git switch -c name
-Switch branch         	git switch name
-Merge                 	git merge branch
-Rebase	                git rebase main
-Fetch	                  git fetch --all --prune
-Pull	                  git pull --rebase
-Push	                  git push -u origin branch
-Safe force push	        git push --force-with-lease
-Undo commit (public)	  git revert HEAD
-Undo commit (local)   	git reset --soft HEAD~1
-Discard file changes	  git restore file
-Unstage	                git restore --staged file
-Stash	                  git stash / git stash pop
-Save my life	          git reflog
-
-
-Key mental model
-Git has three areas:
-
-text
-working tree   →   staging area (index)   →   repository (.git)
-        git add                    git commit
-
-
-And four kinds of "undo" you must not confuse:
-restore — discard changes
-reset — move HEAD / unstage
-revert — make an inverse commit
-reflog — the time machine when all else fails
-Memorize git status, git log --oneline, git add -p, git commit --amend, git reflog and you'll be dangerous in a good way.
 
 
 
