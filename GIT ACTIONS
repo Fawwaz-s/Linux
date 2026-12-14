@@ -1,0 +1,106 @@
+GitHub Actions is an automation platform built directly into GitHub for CI/CD and repository workflows. Instead of running tests, builds, or checks by hand before pushing or
+merging, you define automated steps in YAML files inside your repository and GitHub runs them on events like push or pull_request.
+
+GitHub Actions is a continuous integration and continuous delivery (CI/CD) platform that allows you to automate your build, test, and deployment pipeline. 
+You can create workflows that build and test commit and every pull request to your repository, or deploy merged pull requests to production.
+
+The project(opens in a new tab) defines a workflow with GitHub Actions that builds a Docker image and pushes it to Docker Hub every time the code is pushed to the GitHub repository.
+
+Core Building Blocks
+- Workflow (.github/workflows/*.yml): An automated process defined in YAML inside your repo. A repository can have multiple workflows—for example, 
+   one for running tests on pull requests and another for building and pushing container images on tags.
+- Event (on:): What triggers the workflow, such as pushing to main, opening a pull request, creating a release tag, or running on a schedule (cron).
+- Job (jobs:): A set of steps that execute on a runner. By default, jobs in a workflow run in parallel unless you chain them with needs:.
+- Runner (runs-on:): The virtual machine or container that executes your job—either a GitHub-hosted runner (such as ubuntu-latest) or 
+   a self-hosted runner on your own machine/server.
+- Step (steps:): An individual task inside a job. A step either runs a shell command (run:) or reuses a prebuilt action (uses:), 
+ such as actions/checkout@v4 or docker/setup-buildx-action.
+
+--EXAMPLE:
+This is a workflow yaml file that is triggered when pushing to main to build a Docker image and pushes it to Docker Hub every time the code is pushed to the GitHub repository.
+
+name: Mainz
+
+on:
+  push:
+    branches:   #only pushes to the main branch.
+      - main   
+
+jobs:    #the list of jobs in the workflow.
+  build:         #a job named build (the name is your choice).
+    runs-on: ubuntu-latest   #ubuntu-latest: run it on a fresh GitHub-hosted Ubuntu VM.
+
+    steps:       #the ordered tasks in this job.
+      - name: Checkout repository    #Checkout repository: label shown in the logs.
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx  #labe;
+        uses: docker/setup-buildx-action@v3  #installs Docker's advanced build engine, which the build step uses.
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3  # docker/login-action@v3: authenticates to Docker Hub so you can push.
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6  #builds the image and optionally pushes it.
+        with:
+          context: ./express-app           #this must respect file path or tree or it gives an error, see its file tree below **file tree
+          file: ./express-app/Dockerfile   #this must respect file path or tree or it gives an error
+          push: true   #true: upload the image after building (without this it only builds).
+          tags: ${{ secrets.DOCKER_USERNAME }}/action:latest   # names the image <your-username>/action with the tag latest.
+
+## Secrets (secrets.*): Sensitive values like API tokens, registry credentials, or deployment keys live in GitHub repository or environment secrets,
+never hardcoded in workflow YAML or committed to .env / secrets/ files in Git. Reference them via ${{ secrets.MY_TOKEN }}.
+
+in the above context, it uses DOCKER_PASSWORD and DOCKER_USERNAME which are secrets. This is done by opening the repository in the browser and first pressing Settings, 
+then Secrets and variables, then Actions. You can create or edit secrets, unlike with the other yaml secrets with one env file that contains both username and password variables.
+with Git Action yaml, you create two seperate secrets, DOCKER_USERNAME & DOCKER_PASSWORD. 
+
+**file tree
+$GITHUB_WORKSPACE/
+├── .github/
+│   └── workflows/
+│       └── main.yml
+└── express-app/
+    └── Dockerfile
+
+--another example
+this is triggered by push to run tests based on script its provided, it checks the directory for correlation and runs the code, build images, containers, ports etc. 
+ and removes after testing to give pass or fail if no correlation or error during run or build.
+name: tests
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - test_2_01_writing_to_log.sh
+          - test_2_02_simple_server_with_browser.sh
+          - test_2_03_project_compose.sh
+          - test_2_04_project_redis.sh
+          - test_2_06_project_postgres.sh
+          - test_2_07_project_bind_mount.sh
+          - test_2_08_project_nginx_basic.sh
+          - test_2_09_project_nginx.sh
+          - test_2_10_project_closed_ports.sh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Run ${{ matrix.script }}
+        run: bash tests/${{ matrix.script }}
